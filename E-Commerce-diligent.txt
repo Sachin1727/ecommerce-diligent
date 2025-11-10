@@ -1,0 +1,122 @@
+Technical Architecture — Build Your Own E-Commerce
+1. Project summary
+
+Build a clean, responsive e-commerce web app where users can browse products, view details, manage a shopping cart and complete checkout. Stack aligned with the assessment slide: Frontend: React (Next.js recommended), Backend: Node.js + Express, DB: MongoDB Atlas. Deliverables: architecture doc, codebase, and prompts used.
+
+2. High-level architecture & components
+
+Frontend (Next.js) — SSR/SSG-capable React app for fast loading and SEO. Tailwind CSS for rapid, modern UI. Pages: /, /products/[slug], /cart, /checkout, /auth/*, /admin.
+
+Backend (Express + Node.js) — REST API that serves product data, authentication, orders, admin CRUD.
+
+Database (MongoDB Atlas) — hosted cluster; store users, products, orders.
+
+Image storage / CDN — Cloudinary (or S3 + CDN) for product images.
+
+Payments — Stripe (test mode) for processing payments.
+
+Auth — JWT access tokens with optional refresh tokens; password hashing with bcrypt.
+
+Hosting & CI/CD — Frontend on Vercel, Backend on Render/Heroku/Fly; GitHub Actions for lint/test/build/deploy.
+
+3. Data model (essential schemas)
+
+Product:
+
+_id, title, slug (unique), description, price, category, images[], stock, rating, createdAt.
+
+User:
+
+_id, name, email (unique), passwordHash, isAdmin, createdAt.
+
+Order:
+
+_id, userId, items: [{productId, qty, price}], total, shippingAddress, status, paymentIntentId, createdAt.
+
+Cart:
+
+Client-side state only (React Context + localStorage); server persists order on checkout.
+
+4. Key REST endpoints
+
+POST /api/auth/register — create user
+
+POST /api/auth/login — return JWT
+
+GET /api/products — list (pagination, filter, search)
+
+GET /api/products/:id — details
+
+POST /api/products — create (admin)
+
+PUT /api/products/:id — update (admin)
+
+DELETE /api/products/:id — delete (admin)
+
+POST /api/orders — create order (auth)
+
+GET /api/orders/:id — order detail (auth/admin)
+
+Auth header: Authorization: Bearer <token>
+
+5. Frontend architecture & state
+
+Routing / Pages: Next.js file-based routing; dynamic route for product pages.
+
+State management: AuthContext + CartContext using useReducer; cart persisted to localStorage.
+
+API client: Axios wrapper handling token injection and error handling.
+
+UI: Tailwind + headless UI (modals/dropdowns); mobile-first components.
+
+6. Security & best practices
+
+Hash passwords with bcrypt; store only hashes.
+
+Use helmet, cors, express-rate-limit.
+
+Validate input with Joi or express-validator.
+
+Use HTTPS in production, environment variables for secrets.
+
+Sanitize inputs to prevent injection; set appropriate CORS origins.
+
+Limit publicly exposed admin routes.
+
+7. Performance & scalability
+
+Stateless backend allows horizontal scaling.
+
+Paginate product lists, add DB indexes on slug and title for fast search.
+
+Use Cloudinary/ CDN for images; enable caching headers on product API responses where appropriate.
+
+8. Observability & testing
+
+Centralized logging (winston or pino); error tracking (Sentry optional).
+
+Unit tests: Jest + Supertest for backend routes; React Testing Library for frontend.
+
+Integration test for checkout flow (mock Stripe) in CI.
+
+9. Local dev & deployment (summary)
+
+Prereqs: Node >= 18, npm/yarn, MongoDB Atlas connection string, Cloudinary & Stripe test credentials.
+
+Env variables: Backend: MONGO_URI, JWT_SECRET, STRIPE_SECRET. Frontend: NEXT_PUBLIC_API_URL, NEXT_PUBLIC_STRIPE_KEY.
+
+Start backend: cd backend && npm install && npm run dev (default :5000).
+
+Start frontend: cd frontend && npm install && npm run dev (Next.js :3000).
+
+CI: GitHub Actions pipeline to lint, test, then build and deploy.
+
+10. Deliverables & repo layout
+
+/backend — Express app, models, routes, seed script, Dockerfile, tests.
+
+/frontend — Next.js app, components, context, pages, styles.
+
+/docs — architecture.md (full doc), openapi.json minimal API spec, deployment guide.
+
+/prompts — exact prompts used to generate code/docs (as requested by assessment).
